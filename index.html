@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>For You ❤️</title>
+
+<style>
+body {
+  margin: 0;
+  overflow: hidden;
+  font-family: -apple-system, sans-serif;
+  color: white;
+}
+
+/* animated storm background */
+body {
+  background: linear-gradient(-45deg, #0f172a, #1e293b, #020617, #334155);
+  background-size: 400% 400%;
+  animation: gradientMove 10s ease infinite;
+}
+
+@keyframes gradientMove {
+  0% {background-position: 0% 50%;}
+  50% {background-position: 100% 50%;}
+  100% {background-position: 0% 50%;}
+}
+
+/* center text */
+#text {
+  position: absolute;
+  top: 20%;
+  width: 100%;
+  text-align: center;
+  font-size: 22px;
+  padding: 0 20px;
+  opacity: 0;
+  transition: opacity 0.8s;
+}
+
+/* thoughts */
+.thought {
+  position: absolute;
+  padding: 10px 14px;
+  border-radius: 20px;
+  background: rgba(255,255,255,0.08);
+  backdrop-filter: blur(6px);
+  font-size: 14px;
+  animation: drift 5s infinite ease-in-out;
+}
+
+@keyframes drift {
+  0% { transform: translate(0,0);}
+  50% { transform: translate(20px,-20px);}
+  100% { transform: translate(0,0);}
+}
+
+/* hit effect */
+.hit {
+  transform: scale(1.3);
+  opacity: 0;
+  transition: 0.3s;
+}
+
+/* glow ending */
+.glow {
+  font-size: 28px;
+  text-shadow: 0 0 25px #ff4d6d;
+}
+
+/* hearts */
+.heart {
+  position: absolute;
+  font-size: 20px;
+  animation: float 3s linear forwards;
+}
+
+@keyframes float {
+  from { transform: translateY(0); opacity: 1;}
+  to { transform: translateY(-100vh); opacity: 0;}
+}
+
+/* BIG explosion */
+.boom {
+  position: absolute;
+  font-size: 24px;
+  animation: boom 2s ease-out forwards;
+}
+
+@keyframes boom {
+  from { transform: translate(0,0); opacity: 1;}
+  to { transform: translate(var(--x), var(--y)); opacity: 0;}
+}
+</style>
+</head>
+
+<body>
+
+<div id="text"></div>
+
+<script>
+let text = document.getElementById("text");
+let thoughts = [];
+let active = false;
+
+/* show text clean */
+function show(t, delay=0){
+  setTimeout(()=>{
+    text.style.opacity = 0;
+    setTimeout(()=>{
+      text.innerHTML = t;
+      text.style.opacity = 1;
+    },300);
+  },delay);
+}
+
+/* intro */
+show("Hey…",1000);
+show("I know it gets heavy sometimes…",3000);
+show("All these thoughts…",6000);
+
+/* create storm */
+setTimeout(()=>{
+  text.style.opacity = 0;
+
+  let msgs = [
+    "I’m not enough","I ruin things","I’m difficult",
+    "I overthink","I’m the problem","I mess things up"
+  ];
+
+  msgs.forEach(m=>{
+    let d=document.createElement("div");
+    d.className="thought";
+    d.innerText=m;
+
+    d.style.top=Math.random()*70+"%";
+    d.style.left=Math.random()*80+"%";
+
+    document.body.appendChild(d);
+    thoughts.push(d);
+  });
+
+  show("Tap them… I’ve got you.",1000);
+  active = true;
+
+},9000);
+
+/* interaction */
+document.body.addEventListener("click",(e)=>{
+  if(!active) return;
+
+  thoughts.forEach((t,i)=>{
+    if(!t) return;
+
+    let rect = t.getBoundingClientRect();
+
+    let dx = e.clientX - (rect.left + rect.width/2);
+    let dy = e.clientY - (rect.top + rect.height/2);
+
+    let dist = Math.sqrt(dx*dx + dy*dy);
+
+    if(dist < 80){ // HIT RANGE
+      t.classList.add("hit");
+
+      spawnHeart(rect.left, rect.top);
+
+      setTimeout(()=>{
+        t.remove();
+      },300);
+
+      thoughts[i]=null;
+    }
+  });
+
+  checkClear();
+});
+
+/* heart feedback */
+function spawnHeart(x,y){
+  let h=document.createElement("div");
+  h.className="heart";
+  h.innerHTML="❤️";
+  h.style.left=x+"px";
+  h.style.top=y+"px";
+  document.body.appendChild(h);
+  setTimeout(()=>h.remove(),3000);
+}
+
+/* check done */
+function checkClear(){
+  if(thoughts.every(t=>t===null)){
+    active=false;
+    setTimeout(after,800);
+  }
+}
+
+/* after storm */
+function after(){
+  show("See?",0);
+  show("Not so scary when I’m with you.",2000);
+
+  setTimeout(final,4000);
+}
+
+/* FINAL */
+function final(){
+  show("You’re not a bad person.",0);
+  show("You’re just…",2000);
+
+  setTimeout(()=>{
+    text.innerHTML="myyyy babbyy ❤️";
+    text.classList.add("glow");
+  },4000);
+
+  setTimeout(()=>{
+    text.innerHTML="I LOVEEEEE YOUUUUU<br>MY BABYYY ❤️";
+    explode();
+  },6500);
+}
+
+/* explosion */
+function explode(){
+  for(let i=0;i<150;i++){
+    let h=document.createElement("div");
+    h.className="boom";
+    h.innerHTML="❤️";
+
+    let x=(Math.random()-0.5)*1000+"px";
+    let y=(Math.random()-0.5)*1000+"px";
+
+    h.style.setProperty("--x",x);
+    h.style.setProperty("--y",y);
+
+    h.style.left="50%";
+    h.style.top="50%";
+
+    document.body.appendChild(h);
+
+    setTimeout(()=>h.remove(),2000);
+  }
+}
+</script>
+
+</body>
+</html>
